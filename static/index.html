@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>FastAPI + OpenRouter Chat</title>
+  <link rel="stylesheet" href="/cwd/style.css">
+</head>
+<body>
+  <div id="chat-box"></div>
+  <div id="input-area">
+    <input type="text" id="user-input" placeholder="Type your message..." />
+    <button onclick="sendMessage()">Send</button>
+  </div>
+
+  <script>
+    async function sendMessage() {
+      const input = document.getElementById("user-input");
+      const message = input.value.trim();
+      if (!message) return;
+
+      addMessage("user", message);
+      input.value = "";
+
+      const chatBox = document.getElementById("chat-box");
+      chatBox.scrollTop = chatBox.scrollHeight;
+
+      const response = await fetch("/api/chat", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ message }),
+      });
+
+      const data = await response.json();
+      if (data.reply) {
+        addMessage("bot", data.reply);
+      } else {
+        addMessage("bot", "⚠️ Error: " + (data.error || "unknown error"));
+      }
+      chatBox.scrollTop = chatBox.scrollHeight;
+    }
+
+    function addMessage(role, text) {
+      const chatBox = document.getElementById("chat-box");
+      const msg = document.createElement("div");
+      msg.className = "msg " + role;
+      msg.textContent = text;
+      chatBox.appendChild(msg);
+    }
+  </script>
+</body>
+</html>
